@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>오늘 도매시세</title>
+<style>
+  :root{--blue:#3182f6;--red:#f04452;--down:#3182f6;--g900:#191f28;--g700:#4e5968;--g600:#6b7684;--g500:#8b95a1;--g200:#e5e8eb;--g100:#f2f4f6;--g50:#f9fafb;--bg:#fff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Toss Product Sans","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--g100);color:var(--g900);-webkit-font-smoothing:antialiased}
+  .app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:24px}
+  header{position:sticky;top:0;background:var(--bg);z-index:5;padding:14px 20px 10px;display:flex;align-items:center;gap:8px}
+  header h1{font-size:20px;font-weight:700;flex:1}
+  .icon-btn{border:0;background:none;font-size:15px;color:var(--g700);padding:6px 8px;border-radius:8px;cursor:pointer}
+  .icon-btn:active{background:var(--g100)}
+  .back{font-size:22px;padding:2px 8px}
+  .sub{padding:0 20px 12px;color:var(--g600);font-size:13px;line-height:1.5}
+  .seg{display:flex;margin:4px 20px 12px;background:var(--g100);border-radius:10px;padding:3px}
+  .seg button{flex:1;border:0;background:none;padding:8px 0;font-size:14px;color:var(--g600);border-radius:8px;cursor:pointer;font-weight:600}
+  .seg button.on{background:#fff;color:var(--g900);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .alert{margin:0 20px 12px;background:#fff5f5;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55;color:var(--g700)}
+  .alert.downbox{background:#f0f6ff}
+  .alert b{color:var(--g900)}
+  .list{padding:0 8px}
+  .row{display:flex;align-items:center;padding:14px 12px;border-radius:14px;cursor:pointer;gap:12px}
+  .row:active{background:var(--g50)}
+  .emoji{width:40px;height:40px;border-radius:12px;background:var(--g100);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+  .name{font-size:16px;font-weight:600}
+  .meta{font-size:13px;color:var(--g500);margin-top:2px}
+  .right{margin-left:auto;text-align:right}
+  .price{font-size:16px;font-weight:700}
+  .chg{font-size:13px;font-weight:600;margin-top:2px}
+  .up{color:var(--red)} .down{color:var(--down)} .flat{color:var(--g500)}
+  .empty{padding:40px 20px;text-align:center;color:var(--g500);font-size:15px;line-height:1.6}
+  .btn{display:block;width:calc(100% - 40px);margin:16px 20px 0;border:0;background:var(--blue);color:#fff;font-size:16px;font-weight:600;padding:15px;border-radius:14px;cursor:pointer}
+  .btn.sec{background:var(--g100);color:var(--g700)}
+  .foot{padding:18px 20px 0;font-size:12px;color:var(--g500);line-height:1.6}
+  /* detail */
+  .big{padding:4px 20px 0}
+  .big .p{font-size:30px;font-weight:700;letter-spacing:-.5px}
+  .big .c{font-size:15px;font-weight:600;margin-top:4px}
+  .card{margin:16px 20px 0;border:1px solid var(--g200);border-radius:16px;padding:6px 16px}
+  .card h3{font-size:15px;padding:12px 0 4px}
+  .kv{display:flex;justify-content:space-between;padding:11px 0;font-size:15px;border-top:1px solid var(--g100)}
+  .kv:first-of-type{border-top:0}
+  .kv > span:first-child{color:var(--g600)}
+  .chart{margin:12px 12px 0}
+  .chart svg{width:100%;height:auto;display:block}
+  .toggle{display:flex;align-items:center;justify-content:space-between;padding:14px 0;font-size:15px}
+  .sw{width:50px;height:30px;border-radius:15px;background:var(--g200);position:relative;cursor:pointer;transition:.2s;flex:none}
+  .sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .sw.on{background:var(--blue)} .sw.on:after{left:23px}
+  .ad{margin:20px 20px 0;border-radius:12px;background:var(--g50);border:1px dashed var(--g200);color:var(--g500);font-size:12px;text-align:center;padding:18px}
+  /* picker */
+  .pick{display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:14px;cursor:pointer}
+  .pick:active{background:var(--g50)}
+  .ck{margin-left:auto;width:24px;height:24px;border-radius:50%;border:2px solid var(--g200);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+  .ck.on{background:var(--blue);border-color:var(--blue)}
+  .sticky-bottom{position:sticky;bottom:0;background:linear-gradient(transparent,#fff 30%);padding:16px 0 12px}
+  .toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:rgba(25,31,40,.92);color:#fff;font-size:14px;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;max-width:90%}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+const DATA = {"generatedAt":"2026-12-01T15:57:53.514Z","source":"한국농수산식품유통공사_일별 도,소매 가격정보 (공공데이터포털)","basis":"전국 공영도매시장 중도매인 판매가격, 상품 등급, 시장 평균","items":[{"code":"211","ctg":"200","name":"배추","variety":"가을","grade":"상품","unit":"10kg(그물망 3포기)","latest":{"d":"20261130","p":8364},"prev":{"d":"20261127","p":8756},"week":{"d":"20261123","p":8826},"month":{"d":"20261030","p":8338},"lastYear":{"d":"20251201","p":14580},"series":[{"d":"20261026","p":8912},{"d":"20261027","p":9060},{"d":"20261028","p":8960},{"d":"20261029","p":8546},{"d":"20261030","p":8338},{"d":"20261102","p":8300},{"d":"20261103","p":7906},{"d":"20261104","p":7866},{"d":"20261105","p":8006},{"d":"20261106","p":8156},{"d":"20261109","p":7840},{"d":"20261110","p":7772},{"d":"20261111","p":7840},{"d":"20261112","p":7816},{"d":"20261113","p":7856},{"d":"20261116","p":7920},{"d":"20261117","p":8080},{"d":"20261118","p":8226},{"d":"20261119","p":8416},{"d":"20261120","p":8846},{"d":"20261123","p":8826},{"d":"20261124","p":8826},{"d":"20261125","p":8920},{"d":"20261126","p":8900},{"d":"20261127","p":8756},{"d":"20261130","p":8364}],"markets":[{"m":"오정도매","r":"대전","p":7250},{"m":"북부도매","r":"대구","p":7800},{"m":"서부도매","r":"광주","p":8370},{"m":"엄궁도매","r":"부산","p":9000},{"m":"가락도매","r":"서울","p":9400}]},{"code":"231","ctg":"200","name":"무","variety":"가을","grade":"상품","unit":"20kg","latest":{"d":"20261130","p":12070},"prev":{"d":"20261127","p":12900},"week":{"d":"20261123","p":13420},"month":{"d":"20261030","p":11625},"lastYear":{"d":"20251201","p":15480},"series":[{"d":"20261026","p":12500},{"d":"20261027","p":13000},{"d":"20261028","p":12125},{"d":"20261029","p":12125},{"d":"20261030","p":11625},{"d":"20261102","p":12260},{"d":"20261103","p":11600},{"d":"20261104","p":11500},{"d":"20261105","p":11400},{"d":"20261106","p":11940},{"d":"20261109","p":12200},{"d":"20261110","p":12200},{"d":"20261111","p":12120},{"d":"20261112","p":12080},{"d":"20261113","p":12020},{"d":"20261116","p":12420},{"d":"20261117","p":12620},{"d":"20261118","p":12500},{"d":"20261119","p":12800},{"d":"20261120","p":12780},{"d":"20261123","p":13420},{"d":"20261124","p":13380},{"d":"20261125","p":13480},{"d":"20261126","p":13220},{"d":"20261127","p":12900},{"d":"20261130","p":12070}],"markets":[{"m":"오정도매","r":"대전","p":8250},{"m":"서부도매","r":"광주","p":12700},{"m":"가락도매","r":"서울","p":13000},{"m":"엄궁도매","r":"부산","p":13000},{"m":"북부도매","r":"대구","p":13400}]},{"code":"245","ctg":"200","name":"양파","variety":"양파","grade":"상품","unit":"15kg","latest":{"d":"20261130","p":21400},"prev":{"d":"20261127","p":21240},"week":{"d":"20261123","p":20180},"month":{"d":"20261030","p":19020},"lastYear":{"d":"20251201","p":18040},"series":[{"d":"20261019","p":18800},{"d":"20261020","p":18760},{"d":"20261021","p":18720},{"d":"20261022","p":18680},{"d":"20261023","p":18680},{"d":"20261026","p":18920},{"d":"20261027","p":19020},{"d":"20261028","p":19020},{"d":"20261029","p":18980},{"d":"20261030","p":19020},{"d":"20261102","p":19120},{"d":"20261103","p":19120},{"d":"20261104","p":19020},{"d":"20261105","p":19060},{"d":"20261106","p":19060},{"d":"20261109","p":19400},{"d":"20261110","p":19400},{"d":"20261111","p":19460},{"d":"20261112","p":19760},{"d":"20261113","p":19760},{"d":"20261116","p":19700},{"d":"20261117","p":19700},{"d":"20261118","p":19780},{"d":"20261119","p":19800},{"d":"20261120","p":19840},{"d":"20261123","p":20180},{"d":"20261124","p":20680},{"d":"20261125","p":21140},{"d":"20261126","p":21200},{"d":"20261127","p":21240},{"d":"20261130","p":21400}],"markets":[{"m":"엄궁도매","r":"부산","p":20400},{"m":"북부도매","r":"대구","p":20400},{"m":"서부도매","r":"광주","p":21600},{"m":"가락도매","r":"서울","p":21800},{"m":"오정도매","r":"대전","p":22800}]},{"code":"246","ctg":"200","name":"대파","variety":"대파","grade":"상품","unit":"1kg","latest":{"d":"20261130","p":2034},"prev":{"d":"20261127","p":2086},"week":{"d":"20261123","p":1976},"month":{"d":"20261030","p":1848},"lastYear":{"d":"20251201","p":2434},"series":[{"d":"20261019","p":1906},{"d":"20261020","p":1926},{"d":"20261021","p":1918},{"d":"20261022","p":1882},{"d":"20261023","p":1836},{"d":"20261026","p":1846},{"d":"20261027","p":1846},{"d":"20261028","p":1838},{"d":"20261029","p":1862},{"d":"20261030","p":1848},{"d":"20261102","p":1902},{"d":"20261103","p":1930},{"d":"20261104","p":1944},{"d":"20261105","p":1924},{"d":"20261106","p":1942},{"d":"20261109","p":1960},{"d":"20261110","p":1978},{"d":"20261111","p":1968},{"d":"20261112","p":1904},{"d":"20261113","p":1904},{"d":"20261116","p":1886},{"d":"20261117","p":1892},{"d":"20261118","p":1888},{"d":"20261119","p":1894},{"d":"20261120","p":1924},{"d":"20261123","p":1976},{"d":"20261124","p":1976},{"d":"20261125","p":2148},{"d":"20261126","p":2158},{"d":"20261127","p":2086},{"d":"20261130","p":2034}],"markets":[{"m":"북부도매","r":"대구","p":1770},{"m":"엄궁도매","r":"부산","p":1800},{"m":"오정도매","r":"대전","p":2060},{"m":"가락도매","r":"서울","p":2160},{"m":"서부도매","r":"광주","p":2380}]},{"code":"258","ctg":"200","name":"깐마늘","variety":"깐마늘(대서)","grade":"상품","unit":"20kg","latest":{"d":"20261130","p":183000},"prev":{"d":"20261127","p":182600},"week":{"d":"20261123","p":181600},"month":{"d":"20261030","p":177800},"lastYear":{"d":"20251201","p":162000},"series":[{"d":"20261019","p":176200},{"d":"20261020","p":176800},{"d":"20261021","p":176800},{"d":"20261022","p":177000},{"d":"20261023","p":177000},{"d":"20261026","p":177000},{"d":"20261027","p":177000},{"d":"20261028","p":177400},{"d":"20261029","p":177800},{"d":"20261030","p":177800},{"d":"20261102","p":178400},{"d":"20261103","p":178600},{"d":"20261104","p":178600},{"d":"20261105","p":179200},{"d":"20261106","p":179200},{"d":"20261109","p":181200},{"d":"20261110","p":181200},{"d":"20261111","p":181200},{"d":"20261112","p":181200},{"d":"20261113","p":181800},{"d":"20261116","p":181600},{"d":"20261117","p":181600},{"d":"20261118","p":181600},{"d":"20261119","p":181600},{"d":"20261120","p":181600},{"d":"20261123","p":181600},{"d":"20261124","p":181600},{"d":"20261125","p":182600},{"d":"20261126","p":182600},{"d":"20261127","p":182600},{"d":"20261130","p":183000}],"markets":[{"m":"엄궁도매","r":"부산","p":172000},{"m":"북부도매","r":"대구","p":178000},{"m":"가락도매","r":"서울","p":180000},{"m":"서부도매","r":"광주","p":188000},{"m":"오정도매","r":"대전","p":197000}]},{"code":"232","ctg":"200","name":"당근","variety":"무세척(국산)","grade":"상품","unit":"20kg","latest":{"d":"20261130","p":48620},"prev":{"d":"20261127","p":48380},"week":{"d":"20261123","p":47980},"month":{"d":"20261030","p":52060},"lastYear":{"d":"20251201","p":25860},"series":[{"d":"20261019","p":46500},{"d":"20261020","p":46560},{"d":"20261021","p":46500},{"d":"20261022","p":46600},{"d":"20261023","p":47720},{"d":"20261026","p":48940},{"d":"20261027","p":50880},{"d":"20261028","p":50840},{"d":"20261029","p":51540},{"d":"20261030","p":52060},{"d":"20261102","p":52360},{"d":"20261103","p":52340},{"d":"20261104","p":52200},{"d":"20261105","p":52200},{"d":"20261106","p":52200},{"d":"20261109","p":52120},{"d":"20261110","p":52400},{"d":"20261111","p":52400},{"d":"20261112","p":51900},{"d":"20261113","p":51760},{"d":"20261116","p":51400},{"d":"20261117","p":50840},{"d":"20261118","p":51240},{"d":"20261119","p":50140},{"d":"20261120","p":48380},{"d":"20261123","p":47980},{"d":"20261124","p":47720},{"d":"20261125","p":48720},{"d":"20261126","p":48720},{"d":"20261127","p":48380},{"d":"20261130","p":48620}],"markets":[{"m":"북부도매","r":"대구","p":44000},{"m":"오정도매","r":"대전","p":45500},{"m":"엄궁도매","r":"부산","p":48000},{"m":"가락도매","r":"서울","p":52300},{"m":"서부도매","r":"광주","p":53300}]},{"code":"212","ctg":"200","name":"양배추","variety":"양배추","grade":"상품","unit":"8kg","latest":{"d":"20261130","p":7382},"prev":{"d":"20261127","p":7182},"week":{"d":"20261123","p":8706},"month":{"d":"20261030","p":10696},"lastYear":{"d":"20251201","p":10646},"series":[{"d":"20261019","p":13320},{"d":"20261020","p":13320},{"d":"20261021","p":12460},{"d":"20261022","p":12012},{"d":"20261023","p":11372},{"d":"20261026","p":10748},{"d":"20261027","p":10748},{"d":"20261028","p":10852},{"d":"20261029","p":10902},{"d":"20261030","p":10696},{"d":"20261102","p":10360},{"d":"20261103","p":10158},{"d":"20261104","p":10118},{"d":"20261105","p":10326},{"d":"20261106","p":10392},{"d":"20261109","p":10686},{"d":"20261110","p":10486},{"d":"20261111","p":10586},{"d":"20261112","p":10266},{"d":"20261113","p":10198},{"d":"20261116","p":10152},{"d":"20261117","p":9952},{"d":"20261118","p":9780},{"d":"20261119","p":9386},{"d":"20261120","p":9052},{"d":"20261123","p":8706},{"d":"20261124","p":7868},{"d":"20261125","p":7682},{"d":"20261126","p":7282},{"d":"20261127","p":7182},{"d":"20261130","p":7382}],"markets":[{"m":"서부도매","r":"광주","p":6430},{"m":"오정도매","r":"대전","p":6660},{"m":"북부도매","r":"대구","p":7820},{"m":"가락도매","r":"서울","p":8000},{"m":"엄궁도매","r":"부산","p":8000}]},{"code":"223","ctg":"200","name":"오이","variety":"다다기계통","grade":"상품","unit":"50개","latest":{"d":"20261130","p":44360},"prev":{"d":"20261127","p":42360},"week":{"d":"20261123","p":35660},"month":{"d":"20261030","p":27320},"lastYear":{"d":"20251201","p":37880},"series":[{"d":"20261019","p":15040},{"d":"20261020","p":15080},{"d":"20261021","p":13800},{"d":"20261022","p":15160},{"d":"20261023","p":17260},{"d":"20261026","p":20040},{"d":"20261027","p":22060},{"d":"20261028","p":24660},{"d":"20261029","p":26480},{"d":"20261030","p":27320},{"d":"20261102","p":29180},{"d":"20261103","p":31480},{"d":"20261104","p":32180},{"d":"20261105","p":36600},{"d":"20261106","p":37980},{"d":"20261109","p":42500},{"d":"20261110","p":43940},{"d":"20261111","p":44040},{"d":"20261112","p":45820},{"d":"20261113","p":44960},{"d":"20261116","p":39720},{"d":"20261117","p":36780},{"d":"20261118","p":37880},{"d":"20261119","p":37480},{"d":"20261120","p":36120},{"d":"20261123","p":35660},{"d":"20261124","p":35720},{"d":"20261125","p":38460},{"d":"20261126","p":39980},{"d":"20261127","p":42360},{"d":"20261130","p":44360}],"markets":[{"m":"서부도매","r":"광주","p":36000},{"m":"엄궁도매","r":"부산","p":40000},{"m":"북부도매","r":"대구","p":42000},{"m":"가락도매","r":"서울","p":50500},{"m":"오정도매","r":"대전","p":53300}]},{"code":"225","ctg":"200","name":"토마토","variety":"토마토","grade":"상품","unit":"5kg","latest":{"d":"20261130","p":16740},"prev":{"d":"20261127","p":16080},"week":{"d":"20261123","p":17560},"month":{"d":"20261030","p":19720},"lastYear":{"d":"20251201","p":19420},"series":[{"d":"20261019","p":24880},{"d":"20261020","p":24200},{"d":"20261021","p":21280},{"d":"20261022","p":21420},{"d":"20261023","p":20580},{"d":"20261026","p":20060},{"d":"20261027","p":19920},{"d":"20261028","p":19920},{"d":"20261029","p":19680},{"d":"20261030","p":19720},{"d":"20261102","p":19020},{"d":"20261103","p":18680},{"d":"20261104","p":18480},{"d":"20261105","p":18060},{"d":"20261106","p":18060},{"d":"20261109","p":17860},{"d":"20261110","p":17900},{"d":"20261111","p":17420},{"d":"20261112","p":17620},{"d":"20261113","p":17620},{"d":"20261116","p":17620},{"d":"20261117","p":17640},{"d":"20261118","p":17560},{"d":"20261119","p":17300},{"d":"20261120","p":17420},{"d":"20261123","p":17560},{"d":"20261124","p":17560},{"d":"20261125","p":17400},{"d":"20261126","p":16800},{"d":"20261127","p":16080},{"d":"20261130","p":16740}],"markets":[{"m":"가락도매","r":"서울","p":14500},{"m":"북부도매","r":"대구","p":15000},{"m":"오정도매","r":"대전","p":15600},{"m":"엄궁도매","r":"부산","p":16000},{"m":"서부도매","r":"광주","p":22600}]},{"code":"242","ctg":"200","name":"풋고추","variety":"청양고추","grade":"상품","unit":"10kg","latest":{"d":"20261130","p":59520},"prev":{"d":"20261127","p":58500},"week":{"d":"20261123","p":53960},"month":{"d":"20261030","p":58540},"lastYear":{"d":"20251201","p":52040},"series":[{"d":"20261019","p":43480},{"d":"20261020","p":43600},{"d":"20261021","p":42060},{"d":"20261022","p":41800},{"d":"20261023","p":40060},{"d":"20261026","p":49140},{"d":"20261027","p":54900},{"d":"20261028","p":58860},{"d":"20261029","p":58660},{"d":"20261030","p":58540},{"d":"20261102","p":57460},{"d":"20261103","p":55540},{"d":"20261104","p":53300},{"d":"20261105","p":53480},{"d":"20261106","p":52580},{"d":"20261109","p":51700},{"d":"20261110","p":51580},{"d":"20261111","p":52360},{"d":"20261112","p":51020},{"d":"20261113","p":51160},{"d":"20261116","p":50700},{"d":"20261117","p":51800},{"d":"20261118","p":51180},{"d":"20261119","p":51780},{"d":"20261120","p":52860},{"d":"20261123","p":53960},{"d":"20261124","p":53960},{"d":"20261125","p":56200},{"d":"20261126","p":57000},{"d":"20261127","p":58500},{"d":"20261130","p":59520}],"markets":[{"m":"가락도매","r":"서울","p":51500},{"m":"서부도매","r":"광주","p":55000},{"m":"엄궁도매","r":"부산","p":60000},{"m":"북부도매","r":"대구","p":63600},{"m":"오정도매","r":"대전","p":67500}]},{"code":"214","ctg":"200","name":"상추","variety":"적","grade":"상품","unit":"4kg","latest":{"d":"20261130","p":26540},"prev":{"d":"20261127","p":27540},"week":{"d":"20261123","p":26480},"month":{"d":"20261030","p":19560},"lastYear":{"d":"20251201","p":19160},"series":[{"d":"20261019","p":14740},{"d":"20261020","p":14540},{"d":"20261021","p":14520},{"d":"20261022","p":14120},{"d":"20261023","p":14040},{"d":"20261026","p":14760},{"d":"20261027","p":19660},{"d":"20261028","p":19920},{"d":"20261029","p":19940},{"d":"20261030","p":19560},{"d":"20261102","p":22160},{"d":"20261103","p":23600},{"d":"20261104","p":24260},{"d":"20261105","p":26820},{"d":"20261106","p":27700},{"d":"20261109","p":29620},{"d":"20261110","p":31280},{"d":"20261111","p":31300},{"d":"20261112","p":32580},{"d":"20261113","p":31720},{"d":"20261116","p":37740},{"d":"20261117","p":35640},{"d":"20261118","p":32900},{"d":"20261119","p":32880},{"d":"20261120","p":28640},{"d":"20261123","p":26480},{"d":"20261124","p":26760},{"d":"20261125","p":25400},{"d":"20261126","p":28180},{"d":"20261127","p":27540},{"d":"20261130","p":26540}],"markets":[{"m":"오정도매","r":"대전","p":22200},{"m":"엄궁도매","r":"부산","p":23000},{"m":"북부도매","r":"대구","p":26600},{"m":"가락도매","r":"서울","p":27300},{"m":"서부도매","r":"광주","p":33600}]},{"code":"152","ctg":"100","name":"감자","variety":"수미(노지)","grade":"상품","unit":"20kg","latest":{"d":"20261130","p":34440},"prev":{"d":"20261127","p":34320},"week":{"d":"20261123","p":34620},"month":{"d":"20261030","p":34440},"lastYear":{"d":"20251201","p":48460},"series":[{"d":"20261019","p":33080},{"d":"20261020","p":33160},{"d":"20261021","p":33160},{"d":"20261022","p":33360},{"d":"20261023","p":33520},{"d":"20261026","p":33680},{"d":"20261027","p":34040},{"d":"20261028","p":33760},{"d":"20261029","p":33960},{"d":"20261030","p":34440},{"d":"20261102","p":35400},{"d":"20261103","p":35000},{"d":"20261104","p":34860},{"d":"20261105","p":35040},{"d":"20261106","p":35060},{"d":"20261109","p":35200},{"d":"20261110","p":35200},{"d":"20261111","p":35040},{"d":"20261112","p":35320},{"d":"20261113","p":35280},{"d":"20261116","p":35180},{"d":"20261117","p":35180},{"d":"20261118","p":35020},{"d":"20261119","p":34860},{"d":"20261120","p":34820},{"d":"20261123","p":34620},{"d":"20261124","p":34540},{"d":"20261125","p":34540},{"d":"20261126","p":34260},{"d":"20261127","p":34320},{"d":"20261130","p":34440}],"markets":[{"m":"북부도매","r":"대구","p":32100},{"m":"엄궁도매","r":"부산","p":34000},{"m":"서부도매","r":"광주","p":34300},{"m":"오정도매","r":"대전","p":35800},{"m":"가락도매","r":"서울","p":36000}]},{"code":"411","ctg":"400","name":"사과","variety":"후지","grade":"상품","unit":"10kg","latest":{"d":"20261130","p":56880},"prev":{"d":"20261127","p":56800},"week":{"d":"20261123","p":55000},"month":{"d":"20261030","p":52300},"lastYear":{"d":"20251201","p":88320},"series":[{"d":"20261021","p":49920},{"d":"20261022","p":49120},{"d":"20261023","p":49040},{"d":"20261026","p":47880},{"d":"20261027","p":48840},{"d":"20261028","p":48840},{"d":"20261029","p":51600},{"d":"20261030","p":52300},{"d":"20261102","p":52840},{"d":"20261103","p":52700},{"d":"20261104","p":52460},{"d":"20261105","p":51520},{"d":"20261106","p":51320},{"d":"20261109","p":51860},{"d":"20261110","p":52980},{"d":"20261111","p":52840},{"d":"20261112","p":54660},{"d":"20261113","p":53320},{"d":"20261116","p":53520},{"d":"20261117","p":53560},{"d":"20261118","p":53480},{"d":"20261119","p":54020},{"d":"20261120","p":54480},{"d":"20261123","p":55000},{"d":"20261124","p":55000},{"d":"20261125","p":55200},{"d":"20261126","p":55620},{"d":"20261127","p":56800},{"d":"20261130","p":56880}],"markets":[{"m":"북부도매","r":"대구","p":46300},{"m":"오정도매","r":"대전","p":55300},{"m":"엄궁도매","r":"부산","p":59000},{"m":"가락도매","r":"서울","p":60500},{"m":"서부도매","r":"광주","p":63300}]},{"code":"412","ctg":"400","name":"배","variety":"신고","grade":"상품","unit":"15kg","latest":{"d":"20261130","p":66640},"prev":{"d":"20261127","p":64980},"week":{"d":"20261123","p":65020},"month":{"d":"20261030","p":54220},"lastYear":{"d":"20251201","p":68100},"series":[{"d":"20261019","p":50260},{"d":"20261020","p":49180},{"d":"20261021","p":48780},{"d":"20261022","p":49060},{"d":"20261023","p":49320},{"d":"20261026","p":49180},{"d":"20261027","p":49980},{"d":"20261028","p":49980},{"d":"20261029","p":52820},{"d":"20261030","p":54220},{"d":"20261102","p":54200},{"d":"20261103","p":54160},{"d":"20261104","p":56780},{"d":"20261105","p":56800},{"d":"20261106","p":56800},{"d":"20261109","p":59000},{"d":"20261110","p":59080},{"d":"20261111","p":61180},{"d":"20261112","p":61440},{"d":"20261113","p":61900},{"d":"20261116","p":64860},{"d":"20261117","p":64520},{"d":"20261118","p":64240},{"d":"20261119","p":64040},{"d":"20261120","p":64740},{"d":"20261123","p":65020},{"d":"20261124","p":65020},{"d":"20261125","p":65020},{"d":"20261126","p":64820},{"d":"20261127","p":64980},{"d":"20261130","p":66640}],"markets":[{"m":"엄궁도매","r":"부산","p":60000},{"m":"오정도매","r":"대전","p":63300},{"m":"서부도매","r":"광주","p":69300},{"m":"가락도매","r":"서울","p":70000},{"m":"북부도매","r":"대구","p":70600}]}],"movers":[{"code":"231","name":"무","pct":-6.4}]};
+const EMOJI = {'211':'🥬','231':'🌱','245':'🧅','246':'🌿','258':'🧄','232':'🥕','212':'🥬','223':'🥒','225':'🍅','242':'🌶️','214':'🥗','152':'🥔','411':'🍎','412':'🍐'};
+const DEFAULT = ['211','231','245','246','258','242'];
+const BASES = [['prev','전일'],['week','1주 전'],['month','1달 전'],['lastYear','1년 전']];
+// 저장소: localStorage가 막힌 환경에서는 메모리로 대체
+const MEM = {};
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return k in MEM ? MEM[k] : null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){ MEM[k] = v; } }
+};
+const S = {
+  get picks(){ try{ const v = JSON.parse(store.get('picks')); return Array.isArray(v)&&v.length? v : null; }catch(e){ return null; } },
+  set picks(v){ store.set('picks', JSON.stringify(v)); },
+  get base(){ return store.get('base') || 'prev'; },
+  set base(v){ store.set('base', v); },
+  get alerts(){ try{ return JSON.parse(store.get('alerts'))||{}; }catch(e){ return {}; } },
+  set alerts(v){ store.set('alerts', JSON.stringify(v)); }
+};
+const byCode = Object.fromEntries(DATA.items.map(i=>[i.code,i]));
+const won = n => n.toLocaleString('ko-KR') + '원';
+const md = d => { const dt = new Date(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6,8)); return `${dt.getMonth()+1}월 ${dt.getDate()}일(${'일월화수목금토'[dt.getDay()]})`; };
+const mdShort = d => `${+d.slice(4,6)}/${+d.slice(6,8)}`;
+function change(it, base){ const b = it[base]; if(!b) return null; const diff = it.latest.p - b.p; return {diff, pct: diff / b.p * 100, ref: b}; }
+function chgText(c, withWon){ if(!c) return '<span class="flat">비교 자료 없음</span>'; const cls = Math.abs(c.pct) < 0.5 ? 'flat' : c.pct > 0 ? 'up' : 'down'; const arrow = cls==='flat' ? '' : c.pct > 0 ? '▲ ' : '▼ '; const w = withWon ? ` (${c.diff>0?'+':''}${c.diff.toLocaleString('ko-KR')}원)` : ''; return `<span class="${cls}">${arrow}${Math.abs(c.pct).toFixed(1)}%${w}</span>`; }
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 1800); }
+const app = document.getElementById('app');
+
+// 화면 이동: 내부 상태 + 뒤로가기 지원(가능한 환경에서만)
+let ROUTE = location.hash || '#';
+function go(h){ ROUTE = h; try{ history.pushState({r:h}, '', h); }catch(e){} render(); }
+function back(){ go('#'); }
+window.addEventListener('popstate', e => { ROUTE = (e.state && e.state.r) || location.hash || '#'; render(); });
+
+function home(){
+  const picks = S.picks;
+  if(!picks){ return picker(true); }
+  const base = S.base, baseLabel = BASES.find(b=>b[0]===base)[1];
+  const items = picks.map(c=>byCode[c]).filter(Boolean);
+  const movers = items.map(it=>({it, c:change(it,'week')})).filter(x=>x.c && Math.abs(x.c.pct)>=10).sort((a,b)=>Math.abs(b.c.pct)-Math.abs(a.c.pct));
+  const latest = DATA.items[0].latest.d;
+  let h = `<header><h1>오늘 도매시세</h1><button class="icon-btn" onclick="go('#pick')">품목 편집</button></header>
+  <div class="sub">${md(latest)} 기준 · 전국 공영도매시장 평균 (상품)</div>
+  <div class="seg">${BASES.map(([k,l])=>`<button class="${k===base?'on':''}" onclick="S.base='${k}';render()">${l}</button>`).join('')}</div>`;
+  if(movers.length){ const m = movers[0]; const up = m.c.pct>0;
+    h += `<div class="alert ${up?'':'downbox'}">📢 <b>${m.it.name}</b> 도매가가 1주 전보다 <b class="${up?'up':'down'}">${Math.abs(m.c.pct).toFixed(0)}% ${up?'올랐어요':'내렸어요'}</b>${movers.length>1?` · 외 ${movers.length-1}개 품목도 10% 넘게 움직였어요`:''}</div>`; }
+  h += `<div class="list">` + items.map(it=>{ const c = change(it, base); return `<div class="row" onclick="go('#item/${it.code}')">
+      <div class="emoji">${EMOJI[it.code]||'🛒'}</div>
+      <div><div class="name">${it.name}</div><div class="meta">${it.variety!==it.name?it.variety+' · ':''}${it.unit}</div></div>
+      <div class="right"><div class="price">${won(it.latest.p)}</div><div class="chg">${baseLabel} ${chgText(c)}</div></div></div>`; }).join('') + `</div>`;
+  h += `<div class="foot">가격은 중도매인 판매가격의 시장 평균이에요. 경매가와 다를 수 있어요.<br>출처: 한국농수산식품유통공사(공공데이터포털)</div>`;
+  app.innerHTML = h;
+}
+
+function chartSVG(series){
+  const W=340,H=170,pl=6,pr=6,pt=14,pb=24; const ps = series.map(s=>s.p); const mn=Math.min(...ps), mx=Math.max(...ps); const rng = (mx-mn)||1;
+  const x = i => pl + i*(W-pl-pr)/Math.max(1,series.length-1); const y = p => pt + (mx-p)/rng*(H-pt-pb);
+  const pts = series.map((s,i)=>`${x(i).toFixed(1)},${y(s.p).toFixed(1)}`).join(' ');
+  const up = ps[ps.length-1] >= ps[0]; const col = up ? '#f04452' : '#3182f6';
+  const iMax = ps.indexOf(mx), iMin = ps.indexOf(mn);
+  const lab = (i,p,above) => `<text x="${Math.min(Math.max(x(i),30),W-30)}" y="${y(p)+(above?-6:14)}" font-size="11" text-anchor="middle" fill="#6b7684">${p.toLocaleString('ko-KR')}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".18"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+  <polygon points="${pl},${H-pb} ${pts} ${x(series.length-1)},${H-pb}" fill="url(#gf)"/>
+  <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="${x(series.length-1)}" cy="${y(ps[ps.length-1])}" r="4" fill="${col}"/>
+  ${lab(iMax,mx,true)}${iMin!==iMax?lab(iMin,mn,true):''}
+  <text x="${pl}" y="${H-6}" font-size="11" fill="#8b95a1">${mdShort(series[0].d)}</text>
+  <text x="${W-pr}" y="${H-6}" font-size="11" fill="#8b95a1" text-anchor="end">${mdShort(series[series.length-1].d)}</text></svg>`;
+}
+
+function detail(code){
+  const it = byCode[code]; if(!it) return go('#');
+  const c0 = change(it,'prev'); const al = S.alerts;
+  let h = `<header><button class="icon-btn back" onclick="back()">‹</button><h1>${it.name}</h1></header>
+  <div class="big"><div class="meta">${it.variety!==it.name?it.variety+' · ':''}${it.unit} · 상품 · ${md(it.latest.d)}</div><div class="p">${won(it.latest.p)}</div><div class="c">전일(${mdShort(it.prev.d)})보다 ${chgText(c0,true)}</div></div>
+  <div class="chart">${chartSVG(it.series)}</div>
+  <div class="card"><h3>얼마나 변했나요</h3>${BASES.map(([k,l])=>{ const c=change(it,k); return `<div class="kv"><span>${l}${c?` (${mdShort(c.ref.d)}) ${won(c.ref.p)}`:''}</span><span>${chgText(c)}</span></div>`; }).join('')}</div>
+  <div class="card"><h3>시장별 가격 (${mdShort(it.latest.d)})</h3>${it.markets.map((m,i)=>`<div class="kv"><span>${m.r} ${m.m}${i===0?' · 최저':i===it.markets.length-1?' · 최고':''}</span><span>${won(m.p)}</span></div>`).join('')}</div>
+  <div class="card"><div class="toggle"><div><div style="font-weight:600">크게 움직이면 알려주기</div><div class="meta">하루에 5% 넘게 오르거나 내리면 알림</div></div><div class="sw ${al[code]?'on':''}" onclick="toggleAlert('${code}')"></div></div></div>
+  <div class="ad">광고 영역 (배너 1개)</div>`;
+  app.innerHTML = h; window.scrollTo(0,0);
+}
+function toggleAlert(code){ const a = S.alerts; a[code] = !a[code]; S.alerts = a; render(); toast(a[code] ? `${byCode[code].name} 시세가 크게 움직이면 알려드릴게요` : '알림을 껐어요'); }
+
+let draft = null;
+function picker(first){
+  if(!draft) draft = new Set(S.picks || DEFAULT);
+  let h = `<header>${first?'':`<button class="icon-btn back" onclick="draft=null;go('#')">‹</button>`}<h1>${first?'어떤 품목을 자주 보세요?':'품목 편집'}</h1></header>
+  <div class="sub">고른 품목의 도매시세를 첫 화면에 보여드려요. 로그인은 필요 없어요.</div><div class="list">` +
+  DATA.items.map(it=>`<div class="pick" onclick="togglePick('${it.code}')"><div class="emoji">${EMOJI[it.code]||'🛒'}</div><div><div class="name">${it.name}</div><div class="meta">${it.variety!==it.name?it.variety+' · ':''}${it.unit}</div></div><div class="ck ${draft.has(it.code)?'on':''}">✓</div></div>`).join('') +
+  `</div><div class="sticky-bottom"><button class="btn" onclick="savePicks()" ${draft.size?'':'disabled style="opacity:.4"'}>${draft.size}개 품목 보기</button></div>`;
+  app.innerHTML = h;
+}
+function togglePick(c){ draft.has(c) ? draft.delete(c) : draft.add(c); picker(!S.picks); }
+function savePicks(){ if(!draft.size) return; S.picks = DATA.items.map(i=>i.code).filter(c=>draft.has(c)); draft = null; go('#'); }
+
+function render(){
+  const h = ROUTE;
+  if(h.startsWith('#item/')) return detail(h.slice(6));
+  if(h === '#pick') return picker(false);
+  draft = null; return home();
+}
+render();
+</script>
+</body>
+</html>
