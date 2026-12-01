@@ -1,0 +1,7 @@
+
+*.ait
+
+node_modules/
+dist/
+*.ait
+.ait/
